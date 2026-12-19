@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CAD Practice Drawings</title>
+<meta name="claude:search" content="A generator of random dimensioned engineering drawings to practice 3D CAD modeling. Pick from 30 parts across component-type dropdowns (plates and blocks, brackets and profiles, round and turned, fasteners), get a drawing with views and dimensions, model it, then check volume and mass. Looks like a drafting sheet with title block on a deep green page.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&display=swap">
+<style>
+:root{--bg:#0f3d2e;--pt:#eaf3ee;--pm:#a9c4b8;--pl:#3f7160;--pf:#17503c;--btn:#eaf3ee;--btnt:#0f3d2e;--sheet:#f3f7f4;--ink:#0f3d2e;--mute:#5d7a6d;--dim:#b42318;--line:#b9cdc3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08201a;--pt:#dcebe3;--pm:#8fb0a1;--pl:#2d5444;--pf:#0f2c22;--btn:#dcebe3;--btnt:#08201a;--sheet:#10231c;--ink:#cfe6da;--mute:#86a595;--dim:#ff8f78;--line:#2d4a3e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#08201a;--pt:#dcebe3;--pm:#8fb0a1;--pl:#2d5444;--pf:#0f2c22;--btn:#dcebe3;--btnt:#08201a;--sheet:#10231c;--ink:#cfe6da;--mute:#86a595;--dim:#ff8f78;--line:#2d4a3e;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Barlow Semi Condensed','Arial Narrow',Arial,sans-serif}
+.app{display:grid;grid-template-columns:320px 1fr;gap:28px;max-width:1100px;margin:0 auto;padding:28px 20px}
+@media(max-width:820px){.app{grid-template-columns:1fr}}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:600}
+p.sub{margin:0 0 22px;color:var(--mute)}
+.grp{margin-bottom:18px}
+.grp b{display:block;font-weight:600;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;padding:5px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+select{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);border-radius:2px}
+.go{font:inherit;font-weight:600;font-size:18px;width:100%;padding:12px;background:var(--btn);color:var(--btnt);border:0;border-radius:2px;cursor:pointer;margin-bottom:22px}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--dim);outline-offset:2px}
+h2{font-size:18px;margin:0 0 8px;font-weight:600}
+ol{margin:0 0 20px;padding-left:20px}ol li{margin-bottom:6px}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+.chk{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.chk dt{color:var(--mute)}.chk dd{margin:0}
+.sheet{background:var(--sheet);border:1px solid var(--ink);padding:10px;align-self:start}
+.sheet svg{display:block;width:100%;height:auto;border:1.5px solid var(--ink)}
+.tb{display:grid;grid-template-columns:2fr 1fr 1fr;border:1.5px solid var(--ink);border-top:0}
+.tb div{padding:6px 10px;border-left:1px solid var(--ink);border-top:1px solid var(--ink)}
+.tb div:nth-child(3n+1){border-left:0}
+.tb small{display:block;color:var(--mute);font-size:12px}
+.o{fill:none;stroke:var(--ink);stroke-width:1.6}
+.c{stroke:var(--mute);stroke-width:.8;stroke-dasharray:10 3 2 3}
+.h{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:4 3}
+.d{stroke:var(--dim);stroke-width:1}.e{stroke:var(--dim);stroke-width:.7}
+.t{fill:var(--ink);font-size:13px}.dt{fill:var(--dim);font-size:13px}
+.panel{color:var(--pt)}.sheet{color:var(--ink)}
+.panel p.sub,.panel .chk dt{color:var(--pm)}
+.panel .chips button{border-color:var(--pl);color:var(--pt)}
+.panel .chips button[aria-pressed=true]{background:var(--pt);color:var(--bg);border-color:var(--pt)}
+.panel select{background:var(--pf);color:var(--pt);border-color:var(--pl)}
+.panel select.on{border-color:var(--pt);box-shadow:0 0 0 1px var(--pt)}
+.panel details{border-color:var(--pl)}
+.panel button:focus-visible,.panel summary:focus-visible,.panel select:focus-visible{outline-color:var(--pt)}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="panel">
+  <h1>Practice drawings</h1>
+  <p class="sub" id="sub"></p>
+  <div id="kinds"></div>
+  <div class="grp"><b>Units</b><div class="chips" id="units"></div></div>
+  <button class="go" id="go">New drawing</button>
+  <h2>Your task</h2>
+  <ol id="steps"></ol>
+  <details><summary>Check your model</summary>
+    <p style="color:var(--pm);margin:8px 0 0">Assign plain steel, then compare.</p>
+    <dl class="chk" id="chk"></dl>
+  </details>
+</div>
+<div class="sheet">
+  <svg id="dwg" viewBox="0 0 640 430" role="img" aria-label="Engineering drawing of the practice part"></svg>
+  <div class="tb" id="tb"></div>
+</div>
+</div>
+<script>
+const PI=Math.PI;
+let unit='mm',kind='any',cur=null;
+const R=(a,b,s=1)=>a+Math.floor(Math.random()*((b-a)/s+1))*s;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const f=v=>unit==='mm'?String(+v.toFixed(2)):String(+(v/25.4).toFixed(3));
+const D=v=>'Ø'+f(v);
+const ln=(a,b,c,d,k='o')=>`<line class="${k}" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+const rc=(x,y,w,h,r=0,k='o')=>`<rect class="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+const ci=(x,y,r,k='o')=>`<circle class="${k}" cx="${x}" cy="${y}" r="${r}"/>`;
+const tx=(x,y,t,a='middle',k='t')=>`<text class="${k}" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const cl=(a,b,c,d)=>ln(a,b,c,d,'c');
+const hl=(x,y,r)=>ci(x,y,r)+cl(x-r*1.5,y,x+r*1.5,y)+cl(x,y-r*1.5,x,y+r*1.5);
+const poly=(p,k='o')=>`<polygon class="${k}" points="${p.map(q=>q.join(',')).join(' ')}"/>`;
+const dh=(a,b,yd,yf,t)=>{const e=yd+(yd>yf?4:-4);return ln(a,yf,a,e,'e')+ln(b,yf,b,e,'e')+`<line class="d" x1="${a}" y1="${yd}" x2="${b}" y2="${yd}" marker-start="url(#a)" marker-end="url(#a)"/>`+tx((a+b)/2,yd-4,t,'middle','dt')};
+const dv=(a,b,xd,xf,t)=>{const e=xd+(xd>xf?4:-4);return ln(xf,a,e,a,'e')+ln(xf,b,e,b,'e')+`<line class="d" x1="${xd}" y1="${a}" x2="${xd}" y2="${b}" marker-start="url(#a)" marker-end="url(#a)"/>`+tx(xd+(xd>xf?6:-6),(a+b)/2+4,t,xd>xf?'start':'end','dt')};
+
+function plate(){
+ const W=R(60,140,10),H=R(50,100,10),T=R(5,15,5),r=R(5,10,5),i=R(10,15,5),d=R(5,9,1),c=R(15,30,5);
+ const s=Math.min(330/W,235/(H+T)),x=110,y=50,w=W*s,h=H*s,t=T*s,ty=y+h+70;
+ let o=rc(x,y,w,h,r*s)+hl(x+w/2,y+h/2,c/2*s);
+ [[i,i],[W-i,i],[i,H-i],[W-i,H-i]].forEach(([a,b])=>o+=hl(x+a*s,y+b*s,d/2*s));
+ o+=dh(x,x+w,y+h+24,y+h,f(W))+dv(y,y+h,x+w+30,x+w,f(H))+dh(x,x+i*s,y-18,y,f(i))
+  +tx(x+w/2,y+h/2+c/2*s+16,D(c))+tx(x+w/2,y+h/2-c/2*s-10,`4× ${D(d)}`)
+  +rc(x,ty,w,t)+dv(ty,ty+t,x+w+30,x+w,f(T))+tx(x+w/2,ty+t+26,`ALL CORNERS R${f(r)}`);
+ return{name:'Mounting plate',svg:o,vol:W*H*T-(4-PI)*r*r*T-PI*d*d*T-PI*c*c/4*T,
+  steps:[`Sketch a ${f(W)} × ${f(H)} rectangle and extrude ${f(T)}.`,`Fillet the four corners, R${f(r)}.`,`Cut four ${D(d)} through holes, ${f(i)} in from each edge.`,`Cut a centered ${D(c)} through hole.`]};
+}
+function bracket(){
+ const L=R(60,120,10),Wd=R(30,60,10),H=R(40,80,10),t=R(5,10,5),d=R(5,9,1),d2=R(8,16,2),zc=t+(H-t)/2;
+ const s=Math.min(300/(L+Wd),230/(Wd+H)),x=70,ty=48,l=L*s,wd=Wd*s,h=H*s,tt=t*s,fy=ty+wd+62,x1=x+l+85,b=fy+h;
+ let o=rc(x,ty,l,wd)+ln(x+tt,ty,x+tt,ty+wd)+hl(x+(t+(L-t)/3)*s,ty+wd/2,d/2*s)+hl(x+(t+2*(L-t)/3)*s,ty+wd/2,d/2*s)
+  +dh(x,x+l,ty-20,ty,f(L))+dv(ty,ty+wd,x+l+26,x+l,f(Wd))+tx(x+l/2,ty+wd+18,`2× ${D(d)}`)
+  +poly([[x,b],[x,fy],[x+tt,fy],[x+tt,b-tt],[x+l,b-tt],[x+l,b]])
+  +ln(x,b-(zc+d2/2)*s,x+tt,b-(zc+d2/2)*s,'h')+ln(x,b-(zc-d2/2)*s,x+tt,b-(zc-d2/2)*s,'h')
+  +dv(fy,b,x-30,x,f(H))+dv(b-tt,b,x+l+26,x+l,f(t))
+  +rc(x1,fy,wd,h)+ln(x1,b-tt,x1+wd,b-tt,'h')+hl(x1+wd/2,b-zc*s,d2/2*s)
+  +dv(b-zc*s,b,x1+wd+26,x1+wd,f(zc))+tx(x1+wd/2,b+20,D(d2))+tx(x+l/2,b+34,'TOP, FRONT AND RIGHT VIEWS');
+ return{name:'L-bracket',svg:o,vol:L*Wd*t+(H-t)*Wd*t-2*PI*d*d/4*t-PI*d2*d2/4*t,
+  steps:[`Sketch the L profile (${f(L)} base, ${f(H)} tall, ${f(t)} thick) and extrude ${f(Wd)}.`,`Cut two ${D(d)} holes in the base, evenly spaced along its flat length.`,`Cut a ${D(d2)} hole through the upright leg, ${f(zc)} above the base.`]};
+}
+function flange(){
+ const OD=R(90,140,10),B=R(20,40,5),t=R(8,16,2),hD=B+20,hH=R(10,20,5),P=Math.round((OD+hD)/2/5)*5,n=pick([4,6,8]),d=R(6,10,2);
+ const s=235/(OD+t+hH),cx=250,y=48,ro=OD/2*s,cy=y+ro,fy=y+OD*s+64,tH=(t+hH)*s,hh=hH*s;
+ let o=ci(cx,cy,ro)+ci(cx,cy,hD/2*s)+ci(cx,cy,B/2*s)+ci(cx,cy,P/2*s,'c');
+ for(let k=0;k<n;k++){const a=2*PI*k/n+PI/n;o+=ci(cx+Math.cos(a)*P/2*s,cy+Math.sin(a)*P/2*s,d/2*s)}
+ o+=cl(cx-ro-10,cy,cx+ro+10,cy)+cl(cx,cy-ro-10,cx,cy+ro+10)
+  +tx(cx+ro+16,cy-26,`${n}× ${D(d)}`,'start')+tx(cx+ro+16,cy-10,`ON ${D(P)} PCD`,'start')+tx(cx+ro+16,cy+6,`BORE ${D(B)}`,'start')
+  +poly([[cx-ro,fy+hh],[cx-hD/2*s,fy+hh],[cx-hD/2*s,fy],[cx+hD/2*s,fy],[cx+hD/2*s,fy+hh],[cx+ro,fy+hh],[cx+ro,fy+tH],[cx-ro,fy+tH]])
+  +ln(cx-B/2*s,fy,cx-B/2*s,fy+tH,'h')+ln(cx+B/2*s,fy,cx+B/2*s,fy+tH,'h')
+  +dh(cx-ro,cx+ro,fy+tH+24,fy+tH,f(OD))+dh(cx-hD/2*s,cx+hD/2*s,fy-18,fy,D(hD))
+  +dv(fy,fy+hh,cx+ro+34,cx+hD/2*s,f(hH))+dv(fy+hh,fy+tH,cx+ro+34,cx+ro,f(t));
+ return{name:'Hubbed flange',svg:o,vol:PI/4*(OD*OD*t+hD*hD*hH-B*B*(t+hH))-n*PI*d*d/4*t,
+  steps:[`Revolve or extrude a ${D(OD)} disc, ${f(t)} thick.`,`Add a ${D(hD)} hub, ${f(hH)} tall, on one face.`,`Bore a ${D(B)} hole through disc and hub.`,`Pattern ${n} ${D(d)} holes on a ${D(P)} bolt circle.`]};
+}
+function shaft(){
+ const d1=R(20,35,5),l1=R(20,40,5),d2=d1+R(10,20,5),l2=R(30,60,10),d3=R(15,30,5),l3=R(20,40,5),c=R(1,3,1),T=l1+l2+l3;
+ const s=Math.min(500/T,150/d2),x=70,cy=150,r1=d1/2,r2=d2/2,r3=d3/2;
+ const up=[[0,-(r1-c)],[c,-r1],[l1,-r1],[l1,-r2],[l1+l2,-r2],[l1+l2,-r3],[T-c,-r3],[T,-(r3-c)]];
+ const P=up.concat(up.slice().reverse().map(([a,b])=>[a,-b])).map(([a,b])=>[x+a*s,cy+b*s]);
+ const yb=cy+r2*s,X=v=>x+v*s;
+ let o=poly(P)+ln(X(c),cy-r1*s,X(c),cy+r1*s)+ln(X(T-c),cy-r3*s,X(T-c),cy+r3*s)+ln(X(l1),cy-r1*s,X(l1),cy+r1*s)+ln(X(l1+l2),cy-r3*s,X(l1+l2),cy+r3*s)
+  +cl(x-14,cy,X(T)+14,cy)+tx(X(l1/2),cy-r1*s-10,D(d1))+tx(X(l1+l2/2),cy-r2*s-10,D(d2))+tx(X(l1+l2+l3/2),cy-r3*s-10,D(d3))
+  +dh(X(0),X(l1),yb+26,yb,f(l1))+dh(X(l1),X(l1+l2),yb+26,yb,f(l2))+dh(X(l1+l2),X(T),yb+26,yb,f(l3))+dh(X(0),X(T),yb+56,yb,f(T))
+  +tx(X(T/2),yb+92,`CHAMFER ${f(c)} × 45° BOTH ENDS`);
+ const rem=q=>PI*q*q*c-PI*c/3*(q*q+q*(q-c)+(q-c)**2);
+ return{name:'Stepped shaft',svg:o,vol:PI/4*(d1*d1*l1+d2*d2*l2+d3*d3*l3)-rem(r1)-rem(r3),
+  steps:[`Sketch the half profile: ${D(d1)} × ${f(l1)}, ${D(d2)} × ${f(l2)}, ${D(d3)} × ${f(l3)}.`,`Revolve 360° about the centerline.`,`Chamfer both ends ${f(c)} × 45°.`]};
+}
+function pillow(){
+ const L=R(110,150,10),Wd=R(40,60,10),t=R(10,15,5),Wb=R(50,60,10),H=R(40,60,10),B=R(20,30,5),sw=R(8,10,2),sl=sw+R(6,10,2),zc=t+H/2,q=(L-Wb)/4;
+ const s=Math.min(330/L,225/(Wd+t+H)),x=90,ty=48,l=L*s,wd=Wd*s,fy=ty+wd+62,b=fy+(t+H)*s,xb=x+(L-Wb)/2*s,X=v=>x+v*s;
+ let o=rc(x,ty,l,wd)+rc(xb,ty,Wb*s,wd);
+ [q,L-q].forEach(c=>{o+=rc(X(c-sl/2),ty+wd/2-sw/2*s,sl*s,sw*s,sw/2*s)+ln(X(c-sl/2),b-t*s,X(c-sl/2),b,'h')+ln(X(c+sl/2),b-t*s,X(c+sl/2),b,'h')});
+ o+=poly([[x,b],[x,b-t*s],[xb,b-t*s],[xb,fy],[xb+Wb*s,fy],[xb+Wb*s,b-t*s],[x+l,b-t*s],[x+l,b]])+hl(x+l/2,b-zc*s,B/2*s)
+  +dh(x,x+l,ty-20,ty,f(L))+dv(ty,ty+wd,x+l+26,x+l,f(Wd))+tx(x+l/2,ty+wd+18,`2× SLOT ${f(sw)} × ${f(sl)}, CENTERED IN EACH OVERHANG`)
+  +dh(xb,xb+Wb*s,fy-18,fy,f(Wb))+dv(fy,b,x+l+26,x+l,f(t+H))+dv(b-t*s,b,x-26,x,f(t))+dv(b-zc*s,b,x-62,x,f(zc))
+  +tx(x+l/2,b-zc*s+B/2*s+18,`BORE ${D(B)} THROUGH`);
+ return{name:'Pillow block',svg:o,vol:L*Wd*t+Wb*Wd*H-PI*B*B/4*Wd-2*((sl-sw)*sw+PI*sw*sw/4)*t,
+  steps:[`Extrude a ${f(L)} × ${f(Wd)} base ${f(t)} thick.`,`Extrude a ${f(Wb)}-wide block, ${f(H)} tall, centered on the base and full width.`,`Cut a ${D(B)} bore through the block, ${f(zc)} above the base underside.`,`Cut two ${f(sw)} × ${f(sl)} slots, one centered in each overhang.`]};
+}
+function gusset(){
+ const L=R(70,120,10),Wd=R(40,70,10),H=R(60,100,10),t=R(5,10,5),a=R(20,40,10),d=R(6,10,2),xh=(t+a+L)/2;
+ const s=Math.min(330/L,225/(Wd+H)),x=90,ty=48,l=L*s,wd=Wd*s,tt=t*s,fy=ty+wd+62,b=fy+H*s,X=v=>x+v*s;
+ let o=rc(x,ty,l,wd)+ln(X(t),ty,X(t),ty+wd)+rc(X(t),ty+wd/2-tt/2,a*s,tt)+hl(X(xh),ty+wd/4,d/2*s)+hl(X(xh),ty+wd*0.75,d/2*s)
+  +dh(x,x+l,ty-20,ty,f(L))+dv(ty,ty+wd,x+l+26,x+l,f(Wd))+tx(x+l/2,ty+wd+18,`2× ${D(d)}, GUSSET ${f(t)} THICK ON CENTERLINE`)
+  +poly([[x,b],[x,fy],[X(t),fy],[X(t),b-(t+a)*s],[X(t+a),b-tt],[x+l,b-tt],[x+l,b]])
+  +dv(fy,b,x-30,x,f(H))+dv(b-tt,b,x+l+26,x+l,f(t))+dh(X(t),X(t+a),b+26,b,f(a))+tx(X(t+a/2),b+46,`GUSSET LEGS ${f(a)} × ${f(a)}`);
+ return{name:'Gusseted bracket',svg:o,vol:L*Wd*t+(H-t)*Wd*t+t*a*a/2-2*PI*d*d/4*t,
+  steps:[`Sketch the L profile (${f(L)} base, ${f(H)} tall, ${f(t)} thick) and extrude ${f(Wd)}.`,`On the mid-plane, sketch a ${f(a)} × ${f(a)} triangle in the inside corner and extrude ${f(t)} symmetrically.`,`Cut two ${D(d)} holes in the base, ${f(xh)} from the back face, at ¼ and ¾ of the width.`]};
+}
+function pocket(){
+ const L=R(80,140,10),W=R(60,100,10),H=R(20,35,5),m=R(25,30,5),pl=L-2*m,pw=W-2*m,pd=R(5,10,5),pr=R(3,6,1),d=R(5,8,1),cb=d+R(4,6,1),cbd=R(4,6,1),ch=R(8,16,2),i=10;
+ const s=Math.min(330/L,200/(W+H)),x=110,y=48,w=L*s,h=W*s,fy=y+h+86,X=v=>x+v*s;
+ let o=rc(x,y,w,h)+rc(X(m),y+m*s,pl*s,pw*s,pr*s)+hl(x+w/2,y+h/2,ch/2*s);
+ [[i,i],[L-i,i],[i,W-i],[L-i,W-i]].forEach(([a,c])=>o+=hl(X(a),y+c*s,d/2*s)+ci(X(a),y+c*s,cb/2*s));
+ o+=dh(x,x+w,y-20,y,f(L))+dv(y,y+h,x+w+26,x+w,f(W))+dh(x,X(m),y+h+24,y+h,f(m))
+  +tx(x+w/2,y+h+46,`4× ${D(d)} THRU, CBORE ${D(cb)} × ${f(cbd)} DEEP, ${f(i)} FROM EDGES`)+tx(x+w/2,y+h+62,`POCKET CORNERS R${f(pr)}, CENTER HOLE ${D(ch)} THRU`)
+  +rc(x,fy,w,H*s)+ln(X(m),fy,X(m),fy+pd*s,'h')+ln(X(L-m),fy,X(L-m),fy+pd*s,'h')+ln(X(m),fy+pd*s,X(L-m),fy+pd*s,'h');
+ [i,L-i].forEach(c=>{[-1,1].forEach(k=>{o+=ln(X(c+k*cb/2),fy,X(c+k*cb/2),fy+cbd*s,'h')+ln(X(c+k*d/2),fy+cbd*s,X(c+k*d/2),fy+H*s,'h')});o+=ln(X(c-cb/2),fy+cbd*s,X(c-d/2),fy+cbd*s,'h')+ln(X(c+d/2),fy+cbd*s,X(c+cb/2),fy+cbd*s,'h')});
+ o+=dv(fy,fy+H*s,x+w+26,x+w,f(H))+dv(fy,fy+pd*s,x-26,x,f(pd))+tx(x-30,fy+pd*s+16,'POCKET DEPTH','end');
+ return{name:'Pocketed block',svg:o,vol:L*W*H-(pl*pw*pd-(4-PI)*pr*pr*pd)-PI*ch*ch/4*(H-pd)-4*(PI*d*d/4*H+PI*(cb*cb-d*d)/4*cbd),
+  steps:[`Extrude a ${f(L)} × ${f(W)} block, ${f(H)} thick.`,`Cut a ${f(pl)} × ${f(pw)} pocket, ${f(pd)} deep, centered, with R${f(pr)} corners.`,`Cut a ${D(ch)} hole through the pocket floor.`,`Add four ${D(d)} counterbored holes (${D(cb)} × ${f(cbd)} deep), ${f(i)} from each edge.`]};
+}
+function washer(){
+ const OD=R(30,60,5),ID=R(8,20,2),t=R(3,8,1),s=Math.min(3.5,220/OD),cx=230,ro=OD/2*s,cy=50+ro,fy=cy+ro+64;
+ let o=ci(cx,cy,ro)+hl(cx,cy,ID/2*s)+dh(cx-ro,cx+ro,cy+ro+24,cy+ro,D(OD))+tx(cx+ro+14,cy+4,`HOLE ${D(ID)}`,'start')
+  +rc(cx-ro,fy,2*ro,t*s)+ln(cx-ID/2*s,fy,cx-ID/2*s,fy+t*s,'h')+ln(cx+ID/2*s,fy,cx+ID/2*s,fy+t*s,'h')+dv(fy,fy+t*s,cx+ro+30,cx+ro,f(t));
+ return{name:'Flat washer',svg:o,vol:PI/4*(OD*OD-ID*ID)*t,steps:[`Sketch a ${D(OD)} circle and a concentric ${D(ID)} circle.`,`Extrude the ring ${f(t)}.`]};
+}
+function nut(){
+ const AF=R(16,30,2),m=R(8,16,2),Dd=R(8,12,2),Rc=AF/Math.sqrt(3),s=Math.min(7,215/(AF+m)),cx=230,cy=50+AF/2*s,fy=50+AF*s+64;
+ const hex=[0,1,2,3,4,5].map(k=>[cx+Rc*s*Math.cos(k*PI/3),cy+Rc*s*Math.sin(k*PI/3)]);
+ let o=poly(hex)+hl(cx,cy,Dd/2*s)+dv(cy-AF/2*s,cy+AF/2*s,cx+Rc*s+30,cx+Rc*s/2,`AF ${f(AF)}`)
+  +rc(cx-Rc*s,fy,2*Rc*s,m*s)+ln(cx-Dd/2*s,fy,cx-Dd/2*s,fy+m*s,'h')+ln(cx+Dd/2*s,fy,cx+Dd/2*s,fy+m*s,'h')+dv(fy,fy+m*s,cx+Rc*s+30,cx+Rc*s,f(m))+tx(cx,fy+m*s+26,`HOLE ${D(Dd)} THROUGH`);
+ return{name:'Hex nut',svg:o,vol:(Math.sqrt(3)/2*AF*AF-PI*Dd*Dd/4)*m,steps:[`Sketch a hexagon, ${f(AF)} across flats, with flats at top and bottom.`,`Extrude ${f(m)}.`,`Cut a ${D(Dd)} hole through the center.`]};
+}
+function stepblock(){
+ const L=R(60,100,10),Wd=R(30,60,10),h1=R(15,25,5),l2=R(20,40,10),h2=R(15,30,5),d=R(6,10,2),s=Math.min(330/L,225/(Wd+h1+h2)),x=100,ty=50,l=L*s,wd=Wd*s,fy=ty+wd+64,b=fy+(h1+h2)*s,X=v=>x+v*s,hx=L-12;
+ let o=rc(x,ty,l,wd)+ln(X(l2),ty,X(l2),ty+wd)+hl(X(hx),ty+wd/2,d/2*s)+dh(x,x+l,ty-20,ty,f(L))+dv(ty,ty+wd,x+l+26,x+l,f(Wd))+tx(X(hx),ty+wd+18,`${D(d)} THRU`)
+  +poly([[x,b],[x,fy],[X(l2),fy],[X(l2),b-h1*s],[x+l,b-h1*s],[x+l,b]])+ln(X(hx-d/2),b-h1*s,X(hx-d/2),b,'h')+ln(X(hx+d/2),b-h1*s,X(hx+d/2),b,'h')
+  +dv(fy,b,x-28,x,f(h1+h2))+dv(b-h1*s,b,x+l+26,x+l,f(h1))+dh(x,X(l2),b+24,b,f(l2));
+ return{name:'Step block',svg:o,vol:Wd*(L*h1+l2*h2)-PI*d*d/4*h1,steps:[`Sketch the stepped side profile: base ${f(L)} × ${f(h1)}, raised step ${f(l2)} × ${f(h2)} on the left.`,`Extrude ${f(Wd)}.`,`Cut a ${D(d)} hole through the base, ${f(12)} from the right end, centered on the width.`]};
+}
+function slotplate(){
+ const W=R(80,140,10),H=R(40,70,10),T=R(5,10,5),sl=R(20,30,10),sw=R(8,14,2),d=R(6,10,2),i=R(10,15,5),s=Math.min(330/W,235/(H+T)),x=110,y=50,w=W*s,h=H*s,t=T*s,ty=y+h+70,X=v=>x+v*s;
+ let o=rc(x,y,w,h)+rc(X(W/2-sl/2),y+h/2-sw/2*s,sl*s,sw*s,sw/2*s)+hl(X(i),y+h/2,d/2*s)+hl(X(W-i),y+h/2,d/2*s)
+  +dh(x,x+w,y+h+24,y+h,f(W))+dv(y,y+h,x+w+30,x+w,f(H))+dh(x,X(i),y-18,y,f(i))+tx(x+w/2,y+h/2+sw/2*s+18,`SLOT ${f(sl)} × ${f(sw)}, CENTERED`)+tx(x+w/2,y+18,`2× ${D(d)}`)
+  +rc(x,ty,w,t)+dv(ty,ty+t,x+w+30,x+w,f(T));
+ return{name:'Slotted plate',svg:o,vol:W*H*T-((sl-sw)*sw+PI*sw*sw/4)*T-2*PI*d*d/4*T,steps:[`Extrude a ${f(W)} × ${f(H)} rectangle ${f(T)}.`,`Cut a centered ${f(sl)} × ${f(sw)} slot with full-round ends.`,`Cut two ${D(d)} holes on the centerline, ${f(i)} from each end.`]};
+}
+function uchannel(){
+ const w=R(40,70,10),h=R(30,50,10),t=R(4,8,2),Ln=R(60,100,10),d=R(5,8,1),s=Math.min(250/Ln,2.4),x=90,y=50,wl=w*s,x1=x+wl+120,b=y+h*s;
+ let o=rc(x,y,wl,Ln*s)+ln(x+t*s,y,x+t*s,y+Ln*s)+ln(x+wl-t*s,y,x+wl-t*s,y+Ln*s)+hl(x+wl/2,y+Ln*s/4,d/2*s)+hl(x+wl/2,y+Ln*s*0.75,d/2*s)
+  +dh(x,x+wl,y-20,y,f(w))+dv(y,y+Ln*s,x+wl+26,x+wl,f(Ln))+tx(x+wl/2,y+Ln*s+20,`2× ${D(d)} THRU BASE`)
+  +poly([[x1,y],[x1,b],[x1+wl,b],[x1+wl,y],[x1+wl-t*s,y],[x1+wl-t*s,b-t*s],[x1+t*s,b-t*s],[x1+t*s,y]])
+  +dv(y,b,x1+wl+26,x1+wl,f(h))+dv(b-t*s,b,x1-26,x1,f(t))+dh(x1,x1+wl,b+24,b,f(w))+tx(x1+wl/2,b+50,'END VIEW');
+ return{name:'U-channel',svg:o,vol:Ln*(w*h-(w-2*t)*(h-t))-2*PI*d*d/4*t,steps:[`Sketch a U profile: ${f(w)} wide, ${f(h)} tall, ${f(t)} wall.`,`Extrude ${f(Ln)}.`,`Cut two ${D(d)} holes in the base, at ¼ and ¾ of the length, centered across.`]};
+}
+function vblock(){
+ const Wd=R(60,100,10),H=R(40,60,10),Dp=R(40,70,10),vd=R(10,20,5),d=R(5,7,1),hx1=(Wd/2-vd)/2,hx2=Wd-hx1;
+ const s=Math.min(330/Wd,225/(Dp+H)),x=100,ty=50,w=Wd*s,dp=Dp*s,fy=ty+dp+64,b=fy+H*s,X=v=>x+v*s;
+ let o=rc(x,ty,w,dp)+ln(X(Wd/2-vd),ty,X(Wd/2-vd),ty+dp)+ln(X(Wd/2+vd),ty,X(Wd/2+vd),ty+dp)+hl(X(hx1),ty+dp/2,d/2*s)+hl(X(hx2),ty+dp/2,d/2*s)
+  +dh(x,x+w,ty-20,ty,f(Wd))+dv(ty,ty+dp,x+w+26,x+w,f(Dp))+tx(x+w/2,ty+dp+18,`2× ${D(d)} THRU, CENTERED ON EACH FLAT`)
+  +poly([[x,b],[x,fy],[X(Wd/2-vd),fy],[X(Wd/2),fy+vd*s],[X(Wd/2+vd),fy],[x+w,fy],[x+w,b]]);
+ [hx1,hx2].forEach(c=>[-1,1].forEach(k=>o+=ln(X(c+k*d/2),fy,X(c+k*d/2),b,'h')));
+ o+=dv(fy,b,x+w+26,x+w,f(H))+dv(fy,fy+vd*s,x-28,x,f(vd))+tx(x+w/2,b+24,`90° V-NOTCH, ${f(vd)} DEEP, CENTERED`);
+ return{name:'V-block',svg:o,vol:Dp*(Wd*H-vd*vd)-2*PI*d*d/4*H,steps:[`Extrude a ${f(Wd)} × ${f(H)} profile ${f(Dp)}.`,`Cut a centered 90° V-notch, ${f(vd)} deep, along the full depth.`,`Cut two ${D(d)} vertical holes centered on each flat.`]};
+}
+function bolt(){
+ const d=R(8,16,2),AF=Math.round(1.5*d),k=Math.round(0.65*d),l=R(25,60,5),Rc=AF/Math.sqrt(3),s=Math.min(4,260/(l+k)),x0=170,y0=50,cx=470,cy=y0+AF/2*s;
+ const hex=[0,1,2,3,4,5].map(q=>[cx+Rc*s*Math.cos(q*PI/3),cy+Rc*s*Math.sin(q*PI/3)]);
+ let o=rc(x0-Rc*s,y0,2*Rc*s,k*s)+rc(x0-d/2*s,y0+k*s,d*s,l*s)+cl(x0,y0-10,x0,y0+(k+l)*s+10)
+  +dv(y0,y0+k*s,x0-Rc*s-30,x0-Rc*s,f(k))+dv(y0+k*s,y0+(k+l)*s,x0+Rc*s+30,x0+d/2*s,f(l))+dh(x0-d/2*s,x0+d/2*s,y0+(k+l)*s+24,y0+(k+l)*s,D(d))
+  +poly(hex)+ci(cx,cy,d/2*s,'h')+dv(cy-AF/2*s,cy+AF/2*s,cx+Rc*s+30,cx+Rc*s/2,`AF ${f(AF)}`)+tx(cx,cy+AF/2*s+34,'HEAD, TOP VIEW');
+ return{name:'Hex bolt',svg:o,vol:Math.sqrt(3)/2*AF*AF*k+PI*d*d/4*l,steps:[`Sketch a hexagon, ${f(AF)} across flats, and extrude ${f(k)} for the head.`,`Add a ${D(d)} shank, ${f(l)} long, centered on the head underside.`]};
+}
+function pulley(){
+ const OD=R(60,100,10),w=R(20,30,5),B=R(10,20,2),gd=R(6,10,2),gw=w-8,gb=gw-2*gd*0.364;
+ const s=Math.min(250/OD,3),cx=150,ro=OD/2*s,cy=50+ro,x2=cx+ro+70,y0=50,X=v=>x2+v*s,Y=v=>y0+v*s;
+ let o=ci(cx,cy,ro)+ci(cx,cy,ro-gd*s)+hl(cx,cy,B/2*s)+dh(cx-ro,cx+ro,cy+ro+24,cy+ro,D(OD))
+  +poly([[0,0],[(w-gw)/2,0],[(w-gb)/2,gd],[(w+gb)/2,gd],[(w+gw)/2,0],[w,0],[w,OD],[(w+gw)/2,OD],[(w+gb)/2,OD-gd],[(w-gb)/2,OD-gd],[(w-gw)/2,OD],[0,OD]].map(([a,c])=>[X(a),Y(c)]))
+  +ln(X(0),Y(OD/2-B/2),X(w),Y(OD/2-B/2),'h')+ln(X(0),Y(OD/2+B/2),X(w),Y(OD/2+B/2),'h')+cl(x2-12,cy,X(w)+12,cy)
+  +dh(X(0),X(w),cy+ro+24,cy+ro,f(w))+dh(X((w-gw)/2),X((w+gw)/2),y0-18,y0,f(gw))+dv(y0,Y(gd),X(w)+28,X(w),f(gd))+tx(x2+w*s/2,cy+ro+52,`BORE ${D(B)}, 40° V-GROOVE`);
+ const A=(gw+gb)/2*gd,rc2=OD/2-gd*(gw+2*gb)/(3*(gw+gb));
+ return{name:'V-groove pulley',svg:o,vol:PI/4*(OD*OD-B*B)*w-A*2*PI*rc2,steps:[`Revolve the profile: ${f(w)} wide, ${D(OD)} outside.`,`Cut a V-groove ${f(gw)} wide at the surface, ${f(gd)} deep, 40° included angle, centered.`,`Bore ${D(B)} through the center.`]};
+}
+function gearblank(){
+ const OD=R(100,140,10),t=R(10,16,2),B=R(20,30,5),n=pick([4,6]),h=R(8,10,2),kw=R(4,8,2),kd=R(2,4,1),r=B/2,a=kw/2,PCD=Math.round((OD+B)/2/5)*5;
+ const s=235/(OD+t),cx=230,ro=OD/2*s,cy=50+ro,fy=cy+ro+64,yk=Math.sqrt(r*r-a*a);
+ let o=ci(cx,cy,ro)+ci(cx,cy,r*s)+`<path class='o' d='M${cx-a*s} ${cy-yk*s}L${cx-a*s} ${cy-(r+kd)*s}L${cx+a*s} ${cy-(r+kd)*s}L${cx+a*s} ${cy-yk*s}'/>`+ci(cx,cy,PCD/2*s,'c');
+ for(let q=0;q<n;q++){const g=2*PI*q/n;o+=ci(cx+Math.cos(g)*PCD/2*s,cy+Math.sin(g)*PCD/2*s,h/2*s)}
+ o+=cl(cx-ro-10,cy,cx+ro+10,cy)+cl(cx,cy-ro-10,cx,cy+ro+10)+dh(cx-ro,cx+ro,cy+ro+24,cy+ro,D(OD))
+  +tx(cx+ro+16,cy-26,`${n}× ${D(h)} ON ${D(PCD)} PCD`,'start')+tx(cx+ro+16,cy-10,`BORE ${D(B)}`,'start')+tx(cx+ro+16,cy+6,`KEYWAY ${f(kw)} WIDE,`,'start')+tx(cx+ro+16,cy+22,`${f(kd)} ABOVE BORE`,'start')
+  +rc(cx-ro,fy,2*ro,t*s)+ln(cx-r*s,fy,cx-r*s,fy+t*s,'h')+ln(cx+r*s,fy,cx+r*s,fy+t*s,'h')+dv(fy,fy+t*s,cx+ro+30,cx+ro,f(t));
+ const ka=kw*(r+kd)-(a*yk+r*r*Math.asin(a/r));
+ return{name:'Gear blank',svg:o,vol:PI/4*(OD*OD-B*B)*t-n*PI*h*h/4*t-ka*t,steps:[`Extrude a ${D(OD)} disc ${f(t)} thick.`,`Cut a ${D(B)} bore through the center.`,`Cut a ${f(kw)} wide keyway, ${f(kd)} deep above the bore, along the full thickness.`,`Pattern ${n} ${D(h)} lightening holes on a ${D(PCD)} circle.`]};
+}
+
+function triplate(){
+ const A=R(70,120,10),B=R(60,100,10),T=R(5,10,5),d=R(5,8,1),i=12,s=Math.min(330/A,235/(B+T)),x=110,y=50,w=A*s,h=B*s,t=T*s,ty=y+h+70,X=v=>x+v*s,Y=v=>y+h-v*s;
+ let o=poly([[x,y+h],[x+w,y+h],[x,y]]);
+ [[i,i],[A/2,i],[i,B/2]].forEach(([a,b])=>o+=hl(X(a),Y(b),d/2*s));
+ o+=dh(x,x+w,y+h+24,y+h,f(A))+dv(y,y+h,x-30,x,f(B))+rc(x,ty,w,t)+dv(ty,ty+t,x+w+30,x+w,f(T))+tx(320,ty+t+28,`3× ${D(d)} THRU`)+tx(320,ty+t+44,`AT (${f(i)}, ${f(i)}), (${f(A/2)}, ${f(i)}), (${f(i)}, ${f(B/2)}) FROM THE RIGHT-ANGLE CORNER`);
+ return{name:'Triangular plate',svg:o,vol:A*B/2*T-3*PI*d*d/4*T,steps:[`Sketch a right triangle with ${f(A)} and ${f(B)} legs and extrude ${f(T)}.`,`Cut three ${D(d)} through holes, measured from the right-angle corner: (${f(i)}, ${f(i)}), (${f(A/2)}, ${f(i)}) and (${f(i)}, ${f(B/2)}).`]};
+}
+function notchplate(){
+ const W=R(80,140,10),H=R(60,100,10),T=R(5,10,5),nw=R(20,40,10),nh=R(20,30,10),d=R(5,8,1),i=12,s=Math.min(330/W,235/(H+T)),x=110,y=50,w=W*s,h=H*s,t=T*s,ty=y+h+84,X=v=>x+v*s;
+ let o=poly([[x,y],[X(W-nw),y],[X(W-nw),y+nh*s],[x+w,y+nh*s],[x+w,y+h],[x,y+h]]);
+ [[i,y+h-i*s],[W-i,y+h-i*s],[i,y+i*s]].forEach(([a,b])=>o+=hl(X(a),b,d/2*s));
+ o+=dh(x,X(i),y+h+24,y+h,f(i))+dh(x,x+w,y+h+48,y+h,f(W))+dv(y,y+h,x-30,x,f(H))+dh(X(W-nw),x+w,y-18,y,f(nw))+dv(y,y+nh*s,x+w+30,x+w,f(nh))+rc(x,ty,w,t)+dv(ty,ty+t,x+w+30,x+w,f(T))+tx(x+w/2,y+h/2,`3× ${D(d)} THRU, ${f(i)} FROM EDGES`);
+ return{name:'Notched plate',svg:o,vol:(W*H-nw*nh)*T-3*PI*d*d/4*T,steps:[`Extrude a ${f(W)} × ${f(H)} rectangle ${f(T)}.`,`Cut a ${f(nw)} × ${f(nh)} notch out of one corner.`,`Cut three ${D(d)} holes, ${f(i)} from the edges, in the three remaining corners.`]};
+}
+function chamblock(){
+ const L=R(60,100,10),Wd=R(40,60,10),H=R(30,50,10),c=R(5,15,5),d=R(5,8,1),hx=20,s=Math.min(330/L,225/(Wd+H)),x=100,ty=50,l=L*s,wd=Wd*s,fy=ty+wd+64,b=fy+H*s,X=v=>x+v*s;
+ let o=rc(x,ty,l,wd)+ln(X(L-c),ty,X(L-c),ty+wd)+hl(X(hx),ty+wd/2,d/2*s)+dh(x,x+l,ty-20,ty,f(L))+dv(ty,ty+wd,x+l+26,x+l,f(Wd))+tx(X(hx),ty+wd+18,`${D(d)} THRU`)
+  +poly([[x,b],[x,fy],[X(L-c),fy],[x+l,fy+c*s],[x+l,b]])+ln(X(hx-d/2),fy,X(hx-d/2),b,'h')+ln(X(hx+d/2),fy,X(hx+d/2),b,'h')
+  +dv(fy,b,x-28,x,f(H))+dh(X(L-c),x+l,b+24,b,f(c))+dv(fy,fy+c*s,x+l+26,x+l,f(c));
+ return{name:'Chamfered block',svg:o,vol:Wd*(L*H-c*c/2)-PI*d*d/4*H,steps:[`Extrude a ${f(L)} × ${f(Wd)} block, ${f(H)} tall.`,`Chamfer the top edge at the right end (the edge running across the width), ${f(c)} × ${f(c)}.`,`Cut a ${D(d)} hole through the block, ${f(hx)} from the left end, centered across the width.`]};
+}
+function zbracket(){
+ const a=R(20,40,10),t=R(5,10,5),H=R(40,70,10),Wd=R(30,50,10),d=R(5,8,1),Lt=2*a+t,s=Math.min(330/Lt,225/(Wd+H)),x=110,ty=48,lt=Lt*s,wd=Wd*s,fy=ty+wd+62,b=fy+H*s,X=v=>x+v*s,Y=v=>b-v*s,h1=a/2,h2=a+t+a/2;
+ let o=rc(x,ty,lt,wd)+ln(X(a),ty,X(a),ty+wd)+hl(X(h1),ty+wd/2,d/2*s)+hl(X(h2),ty+wd/2,d/2*s)+dh(x,x+lt,ty-20,ty,f(Lt))+dv(ty,ty+wd,x+lt+26,x+lt,f(Wd))+tx(x+lt/2,ty+wd+18,`2× ${D(d)} THRU, CENTERED ACROSS THE WIDTH`)
+  +poly([[0,0],[a+t,0],[a+t,H-t],[2*a+t,H-t],[2*a+t,H],[a,H],[a,t],[0,t]].map(([p,q])=>[X(p),Y(q)]))
+  +ln(X(h1-d/2),Y(0),X(h1-d/2),Y(t),'h')+ln(X(h1+d/2),Y(0),X(h1+d/2),Y(t),'h')+ln(X(h2-d/2),Y(H),X(h2-d/2),Y(H-t),'h')+ln(X(h2+d/2),Y(H),X(h2+d/2),Y(H-t),'h')
+  +dv(fy,b,x-62,x,f(H))+dv(b-t*s,b,x-30,x,f(t))+dh(x,X(a),b+24,b,f(a))+tx(x+lt/2,b+46,`ALL WALLS ${f(t)} THICK`);
+ return{name:'Z-bracket',svg:o,vol:Wd*(2*(a+t)*t+t*(H-2*t))-2*PI*d*d/4*t,steps:[`Sketch the Z profile, ${f(t)} thick and ${f(H)} tall: the web sits ${f(a)} from the left end, the bottom flange runs left of it and the top flange runs ${f(a)} to the right of it.`,`Extrude ${f(Wd)}.`,`Cut a ${D(d)} hole in the middle of each flange's free length, ${f(a/2)} from its end, centered across the width.`]};
+}
+function tbracket(){
+ const Fw=R(60,100,10),t=R(5,10,5),H=R(40,60,10),Ln=R(40,70,10),d=R(5,8,1),q=Fw/4,m=Fw/2,s=Math.min(330/Fw,225/(Ln+H)),x=100,ty=48,fw=Fw*s,ls=Ln*s,fy=ty+ls+62,b=fy+H*s,X=v=>x+v*s,Y=v=>b-v*s;
+ let o=rc(x,ty,fw,ls)+ln(X(m-t/2),ty,X(m-t/2),ty+ls)+ln(X(m+t/2),ty,X(m+t/2),ty+ls)+hl(X(q),ty+ls/2,d/2*s)+hl(X(Fw-q),ty+ls/2,d/2*s)
+  +poly([[0,0],[Fw,0],[Fw,t],[m+t/2,t],[m+t/2,H],[m-t/2,H],[m-t/2,t],[0,t]].map(([p,r])=>[X(p),Y(r)]));
+ [q,Fw-q].forEach(c=>[-1,1].forEach(k=>o+=ln(X(c+k*d/2),Y(0),X(c+k*d/2),Y(t),'h')));
+ o+=dh(x,x+fw,ty-20,ty,f(Fw))+dv(ty,ty+ls,x+fw+26,x+fw,f(Ln))+tx(x+fw/2,ty+ls+18,`2× ${D(d)} THRU FLANGE, CENTERED ALONG THE LENGTH`)+dv(fy,b,x-30,x,f(H))+dv(b-t*s,b,x+fw+26,x+fw,f(t))+dh(x,X(q),b+24,b,f(q))+tx(x+fw/2,b+46,`FLANGE AND WEB ${f(t)} THICK, WEB CENTERED`);
+ return{name:'T-bracket',svg:o,vol:Ln*(Fw*t+(H-t)*t)-2*PI*d*d/4*t,steps:[`Sketch a T profile: ${f(Fw)} wide flange, ${f(H)} overall height, ${f(t)} thick throughout, web centered.`,`Extrude ${f(Ln)}.`,`Cut two ${D(d)} holes through the flange, ${f(q)} from each flange edge, centered along the length.`]};
+}
+function clevis(){
+ const g=R(20,40,10),e=R(8,12,2),t=R(8,12,2),m=20,Wd=R(30,50,10),H=R(30,50,10),dp=R(8,12,2),d=R(5,7,1),L=g+2*e+2*m,zc=t+H/2,s=Math.min(330/L,200/(Wd+t+H)),x=100,ty=48,l=L*s,wd=Wd*s,fy=ty+wd+84,b=fy+(t+H)*s,x1=x+(l-wd)/2,X=v=>x+v*s;
+ let o=rc(x,ty,l,wd)+[m,m+e,m+e+g,m+2*e+g].map(v=>ln(X(v),ty,X(v),ty+wd)).join('')+hl(X(m/2),ty+wd/2,d/2*s)+hl(X(L-m/2),ty+wd/2,d/2*s)
+  +dh(x,x+l,ty-20,ty,f(L))+dv(ty,ty+wd,x+l+26,x+l,f(Wd))+dh(X(m+e),X(m+e+g),ty+wd+22,ty+wd,f(g))+tx(x+l/2,ty+wd+46,`2× ${D(d)} THRU BASE, ${f(m/2)} FROM EACH END; EARS ${f(e)} THICK`)
+  +rc(x1,fy,wd,(t+H)*s)+ln(x1,b-t*s,x1+wd,b-t*s)+hl(x1+wd/2,b-zc*s,dp/2*s)+dv(fy,b,x1-30,x1,f(t+H))+dv(b-t*s,b,x1+wd+26,x1+wd,f(t))+dv(b-zc*s,b,x1+wd+62,x1+wd,f(zc))+tx(x1+wd/2,b+22,`${D(dp)} PIN HOLE THROUGH BOTH EARS`);
+ return{name:'Clevis bracket',svg:o,vol:L*Wd*t+2*e*Wd*H-2*PI*dp*dp/4*e-2*PI*d*d/4*t,steps:[`Extrude a ${f(L)} × ${f(Wd)} base, ${f(t)} thick.`,`On the base, extrude two ears ${f(e)} thick and ${f(H)} tall, full width, ${f(g)} apart and centered (${f(m)} from each end of the base to the outside face of an ear).`,`Cut a ${D(dp)} pin hole through both ears, ${f(zc)} above the base underside, centered across the width.`,`Cut two ${D(d)} holes through the base, ${f(m/2)} from each end, centered across the width.`]};
+}
+function rtube(){
+ const W=R(40,60,10),H=R(30,50,10),t=R(3,5,1),Ln=R(60,100,10),d=R(5,8,1),s=Math.min(240/Ln,2.4),x=90,y=50,wl=W*s,x1=x+wl+120;
+ let o=rc(x,y,wl,Ln*s)+ln(x+t*s,y,x+t*s,y+Ln*s,'h')+ln(x+wl-t*s,y,x+wl-t*s,y+Ln*s,'h')+hl(x+wl/2,y+Ln*s/4,d/2*s)+hl(x+wl/2,y+Ln*s*0.75,d/2*s)
+  +dh(x,x+wl,y-20,y,f(W))+dv(y,y+Ln*s,x+wl+26,x+wl,f(Ln))+tx(x+wl/2,y+Ln*s+20,`2× ${D(d)} THRU TOP WALL`)
+  +rc(x1,y,wl,H*s)+rc(x1+t*s,y+t*s,(W-2*t)*s,(H-2*t)*s)+dv(y,y+H*s,x1+wl+26,x1+wl,f(H))+dv(y,y+t*s,x1-26,x1,f(t))+dh(x1,x1+wl,y+H*s+24,y+H*s,f(W))+tx(x1+wl/2,y+H*s+50,'END VIEW');
+ return{name:'Rectangular tube',svg:o,vol:Ln*(W*H-(W-2*t)*(H-2*t))-2*PI*d*d/4*t,steps:[`Sketch a ${f(W)} × ${f(H)} rectangle with a concentric inner rectangle offset ${f(t)} (wall thickness).`,`Extrude ${f(Ln)}.`,`Cut two ${D(d)} holes through the top wall only, at ¼ and ¾ of the length, centered across the width.`]};
+}
+function bushing(){
+ const B=R(10,20,2),d1=B+R(10,16,2),l1=R(20,40,5),d2=d1+R(10,16,2),tf=R(4,8,2),T=tf+l1,s=Math.min(260/T,190/d2,3.6),x=80,r2=d2/2,r1=d1/2,rb=B/2,cy=70+r2*s,X=v=>x+v*s,yb=cy+r2*s,cxe=x+T*s+r2*s+110;
+ const up=[[0,-r2],[tf,-r2],[tf,-r1],[T,-r1]],P=up.concat(up.slice().reverse().map(([a,b])=>[a,-b])).map(([a,b])=>[x+a*s,cy+b*s]);
+ let o=poly(P)+ln(x,cy-rb*s,X(T),cy-rb*s,'h')+ln(x,cy+rb*s,X(T),cy+rb*s,'h')+cl(x-12,cy,X(T)+12,cy)+tx(X(tf+l1/2),cy-r1*s-10,D(d1))+dv(cy-r2*s,cy+r2*s,x-30,x,D(d2))+dh(x,X(tf),yb+26,yb,f(tf))+dh(X(tf),X(T),yb+26,yb,f(l1))
+  +ci(cxe,cy,r2*s)+ci(cxe,cy,r1*s,'h')+ci(cxe,cy,rb*s)+cl(cxe-r2*s-10,cy,cxe+r2*s+10,cy)+cl(cxe,cy-r2*s-10,cxe,cy+r2*s+10)+tx(cxe,yb+30,`BORE ${D(B)} THROUGH`);
+ return{name:'Flanged bushing',svg:o,vol:PI/4*((d2*d2-B*B)*tf+(d1*d1-B*B)*l1),steps:[`Extrude or revolve a ${D(d2)} flange, ${f(tf)} thick.`,`Add a ${D(d1)} body, ${f(l1)} long, on one face of the flange.`,`Bore a ${D(B)} hole through the flange and body.`]};
+}
+function cup(){
+ const OD=R(40,70,10),H=R(30,50,10),w=R(4,8,2),fl=R(5,8,1),ch=R(6,10,2),s=225/(OD+H),cx=230,ro=OD/2*s,cy=50+ro,fy=cy+ro+64,b=fy+H*s,ri=(OD/2-w)*s,fd=fy+(H-fl)*s;
+ let o=ci(cx,cy,ro)+ci(cx,cy,ri)+hl(cx,cy,ch/2*s)+dh(cx-ro,cx+ro,cy+ro+24,cy+ro,D(OD))+rc(cx-ro,fy,2*ro,H*s)+ln(cx-ri,fy,cx-ri,fd,'h')+ln(cx+ri,fy,cx+ri,fd,'h')+ln(cx-ri,fd,cx+ri,fd,'h')+ln(cx-ch/2*s,fd,cx-ch/2*s,b,'h')+ln(cx+ch/2*s,fd,cx+ch/2*s,b,'h')
+  +dv(fy,b,cx+ro+30,cx+ro,f(H))+dv(b-fl*s,b,cx-ro-30,cx-ro,f(fl))+dh(cx-ro,cx-ri,fy-18,fy,f(w))+tx(cx,b+22,`CENTER HOLE ${D(ch)} THRU THE FLOOR`);
+ return{name:'Cylindrical cup',svg:o,vol:PI/4*(OD*OD*H-(OD-2*w)**2*(H-fl))-PI/4*ch*ch*fl,steps:[`Extrude or revolve a ${D(OD)} cylinder, ${f(H)} tall.`,`Cut a ${D(OD-2*w)} cavity from the top face, ${f(H-fl)} deep, leaving a ${f(w)} wall and a ${f(fl)} floor.`,`Cut a ${D(ch)} hole through the center of the floor.`]};
+}
+function spool(){
+ const D1=R(50,80,10),tf=R(4,8,2),dc=R(20,30,5),Ln=R(30,50,10),B=R(8,16,2),s=Math.min(220/Ln,190/D1),x=80,R1=D1/2,Rc=dc/2,cy=70+R1*s,X=v=>x+v*s,yb=cy+R1*s,cxe=x+Ln*s+R1*s+110;
+ const up=[[0,-R1],[tf,-R1],[tf,-Rc],[Ln-tf,-Rc],[Ln-tf,-R1],[Ln,-R1]],P=up.concat(up.slice().reverse().map(([a,b])=>[a,-b])).map(([a,b])=>[x+a*s,cy+b*s]);
+ let o=poly(P)+ln(x,cy-B/2*s,X(Ln),cy-B/2*s,'h')+ln(x,cy+B/2*s,X(Ln),cy+B/2*s,'h')+cl(x-12,cy,X(Ln)+12,cy)+dv(cy-R1*s,cy+R1*s,x-30,x,D(D1))+dh(x,X(tf),yb+26,yb,f(tf))+dh(x,X(Ln),yb+54,yb,f(Ln))
+  +ci(cxe,cy,R1*s)+ci(cxe,cy,Rc*s,'h')+ci(cxe,cy,B/2*s)+cl(cxe-R1*s-10,cy,cxe+R1*s+10,cy)+cl(cxe,cy-R1*s-10,cxe,cy+R1*s+10)+tx(cxe,yb+30,`CORE ${D(dc)}, BORE ${D(B)} THROUGH`);
+ return{name:'Spool',svg:o,vol:PI/4*(2*D1*D1*tf+dc*dc*(Ln-2*tf)-B*B*Ln),steps:[`Revolve the profile: two ${D(D1)} flanges, ${f(tf)} thick each, on a ${D(dc)} core, ${f(Ln)} long overall.`,`Bore ${D(B)} through the full length.`]};
+}
+function shcs(){
+ const d=R(6,16,2),Dh=Math.round(1.5*d),k=d,sA=Math.round(d*0.75),sd=Math.round(d/2),l=R(20,50,5),Rc=sA/Math.sqrt(3),s=Math.min(4,260/(l+k)),x0=170,y0=50,cx=470,cy=y0+Dh/2*s;
+ const hex=[0,1,2,3,4,5].map(q=>[cx+Rc*s*Math.cos(q*PI/3),cy+Rc*s*Math.sin(q*PI/3)]);
+ let o=rc(x0-Dh/2*s,y0,Dh*s,k*s)+rc(x0-d/2*s,y0+k*s,d*s,l*s)+cl(x0,y0-10,x0,y0+(k+l)*s+10)+ln(x0-Rc*s,y0,x0-Rc*s,y0+sd*s,'h')+ln(x0+Rc*s,y0,x0+Rc*s,y0+sd*s,'h')+ln(x0-Rc*s,y0+sd*s,x0+Rc*s,y0+sd*s,'h')
+  +dh(x0-Dh/2*s,x0+Dh/2*s,y0-18,y0,D(Dh))+dv(y0,y0+k*s,x0-Dh/2*s-30,x0-Dh/2*s,f(k))+dv(y0+k*s,y0+(k+l)*s,x0+Dh/2*s+30,x0+d/2*s,f(l))+dh(x0-d/2*s,x0+d/2*s,y0+(k+l)*s+24,y0+(k+l)*s,D(d))
+  +ci(cx,cy,Dh/2*s)+poly(hex)+tx(cx,cy+Dh/2*s+30,'HEAD, TOP VIEW')+tx(cx,cy+Dh/2*s+46,`SOCKET ${f(sA)} AF × ${f(sd)} DEEP`);
+ return{name:'Socket head cap screw',svg:o,vol:PI/4*Dh*Dh*k+PI/4*d*d*l-Math.sqrt(3)/2*sA*sA*sd,steps:[`Extrude a ${D(Dh)} round head, ${f(k)} tall.`,`Add a ${D(d)} shank, ${f(l)} long, centered on the head underside.`,`Cut a hex socket, ${f(sA)} across flats and ${f(sd)} deep, into the top of the head.`]};
+}
+function clevispin(){
+ const d=R(8,16,2),l=R(30,60,5),Dh=d+R(4,6,2),hk=R(3,5,1),dc=R(2,4,1),c=R(6,10,2),s=Math.min(7,460/(hk+l),170/Dh),x=80,cy=150,X=v=>x+v*s,ys=cy+d/2*s;
+ let o=rc(x,cy-Dh/2*s,hk*s,Dh*s)+rc(X(hk),cy-d/2*s,l*s,d*s)+hl(X(hk+l-c),cy,dc/2*s)+cl(x-14,cy,X(hk+l)+14,cy)
+  +dh(X(0),X(hk),cy-Dh/2*s-18,cy-Dh/2*s,f(hk))+dh(X(hk+l-c),X(hk+l),cy-d/2*s-18,cy-d/2*s,f(c))+dv(cy-Dh/2*s,cy+Dh/2*s,x-30,x,D(Dh))+dv(cy-d/2*s,ys,X(hk+l)+30,X(hk+l),D(d))
+  +dh(X(hk),X(hk+l),ys+26,ys,f(l))+tx(X(hk+l/2),ys+54,`CROSS HOLE ${D(dc)} THROUGH, ${f(c)} FROM THE FREE END`);
+ return{name:'Clevis pin',svg:o,vol:PI/4*(Dh*Dh*hk+d*d*l)-PI/4*dc*dc*d,steps:[`Revolve or extrude a ${D(Dh)} head, ${f(hk)} thick.`,`Add a ${D(d)} shank, ${f(l)} long, on the head face.`,`Cut a ${D(dc)} hole straight through the shank, perpendicular to its axis, ${f(c)} from the free end.`]};
+}
+function standoff(){
+ const AF=R(8,14,2),L=R(20,40,5),d=R(3,6,1),tp=R(5,8,1),Rc=AF/Math.sqrt(3),s=Math.min(7,215/(AF+L)),cx=230,cy=50+AF/2*s,fy=50+AF*s+64;
+ const hex=[0,1,2,3,4,5].map(k=>[cx+Rc*s*Math.cos(k*PI/3),cy+Rc*s*Math.sin(k*PI/3)]);
+ let o=poly(hex)+hl(cx,cy,d/2*s)+dv(cy-AF/2*s,cy+AF/2*s,cx+Rc*s+30,cx+Rc*s/2,`AF ${f(AF)}`)+rc(cx-Rc*s,fy,2*Rc*s,L*s);
+ [-1,1].forEach(k=>o+=ln(cx+k*d/2*s,fy,cx+k*d/2*s,fy+tp*s,'h')+ln(cx+k*d/2*s,fy+(L-tp)*s,cx+k*d/2*s,fy+L*s,'h'));
+ o+=dv(fy,fy+L*s,cx+Rc*s+30,cx+Rc*s,f(L))+dv(fy,fy+tp*s,cx-Rc*s-30,cx-Rc*s,f(tp))+tx(cx,fy+L*s+26,`${D(d)} BLIND HOLE, ${f(tp)} DEEP, BOTH ENDS`);
+ return{name:'Hex standoff',svg:o,vol:Math.sqrt(3)/2*AF*AF*L-2*PI*d*d/4*tp,steps:[`Sketch a hexagon, ${f(AF)} across flats, and extrude ${f(L)}.`,`Cut a ${D(d)} blind hole, ${f(tp)} deep, in each end, centered.`]};
+}
+function flangenut(){
+ const AF=R(14,24,2),m=R(8,14,2),Df=Math.round(AF*1.4/2)*2,tf=R(2,4,1),Dd=R(6,10,2),Rc=AF/Math.sqrt(3),s=Math.min(6,240/(Df+m+tf)),cx=230,cy=50+Df/2*s,fy=50+Df*s+64,tt=(m+tf)*s;
+ const hex=[0,1,2,3,4,5].map(k=>[cx+Rc*s*Math.cos(k*PI/3),cy+Rc*s*Math.sin(k*PI/3)]);
+ let o=ci(cx,cy,Df/2*s)+poly(hex)+hl(cx,cy,Dd/2*s)+dh(cx-Df/2*s,cx+Df/2*s,cy+Df/2*s+24,cy+Df/2*s,D(Df))+dv(cy-AF/2*s,cy+AF/2*s,cx+Df/2*s+30,cx+Rc*s/2,`AF ${f(AF)}`)
+  +rc(cx-Df/2*s,fy+m*s,Df*s,tf*s)+rc(cx-Rc*s,fy,2*Rc*s,m*s)+ln(cx-Dd/2*s,fy,cx-Dd/2*s,fy+tt,'h')+ln(cx+Dd/2*s,fy,cx+Dd/2*s,fy+tt,'h')
+  +dv(fy,fy+m*s,cx-Df/2*s-30,cx-Rc*s,f(m))+dv(fy+m*s,fy+tt,cx+Df/2*s+30,cx+Df/2*s,f(tf))+tx(cx,fy+tt+26,`HOLE ${D(Dd)} THROUGH`);
+ return{name:'Flanged nut',svg:o,vol:Math.sqrt(3)/2*AF*AF*m+PI/4*Df*Df*tf-PI/4*Dd*Dd*(m+tf),steps:[`Extrude a ${D(Df)} flange disc, ${f(tf)} thick.`,`On one face, sketch a hexagon, ${f(AF)} across flats (flats at top and bottom), and extrude ${f(m)}.`,`Cut a ${D(Dd)} hole through both.`]};
+}
+const parts={triplate,notchplate,chamblock,zbracket,tbracket,clevis,rtube,bushing,cup,spool,shcs,clevispin,standoff,flangenut,plate,bracket,flange,shaft,pillow,gusset,pocket,washer,nut,stepblock,slotplate,uchannel,vblock,bolt,pulley,gearblank};
+const LV=['Easy','Medium','Hard'],P1='Plates and blocks',P2='Brackets and profiles',P3='Round and turned',P4='Fasteners';
+const reg={plate:['Mounting plate',0,P1],slotplate:['Slotted plate',0,P1],stepblock:['Step block',0,P1],triplate:['Triangular plate',0,P1],notchplate:['Notched plate',0,P1],vblock:['V-block',1,P1],chamblock:['Chamfered block',1,P1],pocket:['Pocketed block',2,P1],pillow:['Pillow block',2,P1],bracket:['L-bracket',1,P2],uchannel:['U-channel',1,P2],zbracket:['Z-bracket',1,P2],tbracket:['T-bracket',1,P2],rtube:['Rectangular tube',1,P2],gusset:['Gusseted bracket',2,P2],clevis:['Clevis bracket',2,P2],washer:['Flat washer',0,P3],flange:['Hubbed flange',1,P3],bushing:['Flanged bushing',1,P3],spool:['Spool',1,P3],shaft:['Stepped shaft',2,P3],pulley:['V-groove pulley',2,P3],gearblank:['Gear blank',2,P3],cup:['Cylindrical cup',2,P3],nut:['Hex nut',0,P4],bolt:['Hex bolt',1,P4],clevispin:['Clevis pin',1,P4],standoff:['Hex standoff',1,P4],flangenut:['Flanged nut',1,P4],shcs:['Socket head cap screw',2,P4]};
+function make(){
+ let ks=Object.keys(reg);
+ if(kind.startsWith('lv'))ks=ks.filter(q=>reg[q][1]==kind[2]);else if(kind.startsWith('cat:'))ks=ks.filter(q=>reg[q][2]===kind.slice(4));else if(kind!=='any')ks=[kind];
+ if(ks.length>1&&cur)ks=ks.filter(q=>q!==cur.k);
+ const k=pick(ks);
+ cur=parts[k]();cur.no='PD-'+R(1000,9999);cur.k=k;draw();
+}
+function draw(){
+ const p=cur;
+ $('dwg').innerHTML=`<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" style="fill:var(--dim)"/></marker></defs>`+p.svg;
+ $('steps').innerHTML=p.steps.map(s=>`<li>${s}</li>`).join('');
+ const cm3=p.vol/1000,mass=cm3*7.85;
+ $('chk').innerHTML=`<dt>Volume</dt><dd>${cm3.toFixed(2)} cm³ (${(p.vol/16387.064).toFixed(3)} in³)</dd><dt>Mass</dt><dd>${mass.toFixed(1)} g (${(mass/453.592).toFixed(3)} lb)</dd><dt>Density</dt><dd>7.85 g/cm³</dd>`;
+ $('tb').innerHTML=`<div><small>Part</small>${p.name}</div><div><small>Drawing no.</small>${p.no}</div><div><small>Units</small>${unit==='mm'?'Millimetres':'Inches'}</div><div><small>Material</small>Plain carbon steel</div><div><small>Tolerance</small>±${unit==='mm'?'0.1':'0.005'}</div><div><small>Level</small>${LV[reg[p.k][1]]}</div>`;
+}
+function $(id){return document.getElementById(id)}
+function chips(id,items,get,set){
+ const el=$(id);el.innerHTML='';
+ items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',get()===v);
+  b.onclick=()=>{set(v);[...el.children].forEach((c,i)=>c.setAttribute('aria-pressed',items[i][0]===v))};el.appendChild(b)});
+}
+(()=>{const box=$('kinds'),cats=[...new Set(Object.values(reg).map(r=>r[2]))],sels=[];
+$('sub').textContent=`Pick from ${Object.keys(reg).length} dimensioned part drawings, model one in your CAD program, then check your mass properties.`;
+const add=(label,opts)=>{const g=document.createElement('div');g.className='grp';g.innerHTML=`<b>${label}</b>`;const el=document.createElement('select');el.setAttribute('aria-label',label);
+ el.innerHTML='<option value="">Choose…</option>'+opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+ el.onchange=()=>{if(!el.value)return;sels.forEach(o=>{if(o!==el){o.value='';o.classList.remove('on')}});el.classList.add('on');kind=el.value;make()};
+ g.appendChild(el);box.appendChild(g);sels.push(el)};
+add('Random',[['any','Any part'],['lv0','Random easy'],['lv1','Random medium'],['lv2','Random hard']]);
+cats.forEach(c=>{const it=Object.entries(reg).filter(([q,r])=>r[2]===c).sort((x,y)=>x[1][1]-y[1][1]);
+ add(`${c} (${it.length})`,[['cat:'+c,'Any '+c.toLowerCase()]].concat(it.map(([q,r])=>[q,`${r[0]} (${LV[r[1]]})`])))});
+sels[0].value='any';sels[0].classList.add('on')})();
+chips('units',[['mm','mm'],['in','inches']],()=>unit,v=>{unit=v;cur=cur.regen?cur:cur;make()});
+$('go').onclick=make;
+make();
+</script>
+</body>
+</html>
